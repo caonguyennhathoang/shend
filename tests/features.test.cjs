@@ -1,0 +1,8 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');const {NearDrop}=require('../server.cjs');
+test('text and folder ZIP selection, history restart, diagnostics and folder settings',async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'neardrop-features-'));let app;
+ try{app=await new NearDrop({dataDir:path.join(root,'settings'),port:0,discovery:false}).start();await app.addText('Xin chào\nhttps://example.com');assert.equal(app.selected[0].name,'Ghi chú.txt');assert.equal(await fs.readFile(app.selected[0].path,'utf8'),'Xin chào\nhttps://example.com');await assert.rejects(app.addText(' '));
+ const folder=path.join(root,'project');await fs.mkdir(path.join(folder,'nested'),{recursive:true});await fs.writeFile(path.join(folder,'nested','ảnh.txt'),'binary text');await app.addFolder(folder);const file=app.selected[1];assert.equal(file.name,'project.zip');const zip=await fs.readFile(file.path);assert.equal(zip.readUInt32LE(0),0x04034b50);assert.ok(zip.includes(Buffer.from('project/nested/')));assert.ok(zip.includes(Buffer.from('project/nested/ảnh.txt')));
+ const t=app.newTransfer('in','Phone',[{id:'test',name:'ảnh.txt',size:11}]);t.status='completed';t.outputs=[file.path];app.persistHistory();const reopened=new NearDrop({dataDir:app.root,port:0,discovery:false});assert.equal(reopened.archive[0].id,t.id);assert.equal(reopened.archive[0].outputs[0],file.path);assert.deepEqual((await app.diagnose()).checks,[]);
+ }finally{await app?.close();await fs.rm(root,{recursive:true,force:true});}
+});
