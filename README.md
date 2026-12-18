@@ -1,155 +1,134 @@
-<p align="center">
-  <img src="assets/shend.png" width="112" alt="Shend logo" />
-</p>
-
+<p align="center"><img src="assets/shend.png" width="112" alt="Shend logo" /></p>
 <h1 align="center">Shend</h1>
-<p align="center"><strong>Gửi file, chuyển link và chụp ảnh gửi thẳng tới laptop.</strong><br />Một sản phẩm mã nguồn mở của Shadrowsily dành cho Windows và Android.</p>
+<p align="center"><strong>Send files, share links and capture photos straight to your laptop.</strong><br />An open-source project by Shadrowsily for Windows and Android.</p>
+<p align="center"><a href="README.md">English</a> · <a href="README.vi.md">Tiếng Việt</a></p>
 
-<p align="center">
-  <a href="https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/Shend-0.7.1.apk"><strong>Tải cho Android</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/Shend-0.7.1-Windows-x64.zip"><strong>Tải cho Windows</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/caonguyennhathoang/shadrop/releases/tag/v0.7.1">Thông tin bản phát hành</a>
-</p>
+Shend connects phones and computers on the same local network to share content directly. It uses native controls on both platforms and does not require an account or a file-relay server.
 
-Shend kết nối điện thoại và máy tính trong cùng mạng nội bộ để chia sẻ nội dung trực tiếp. Không cần tài khoản hay máy chủ chuyển tiếp. Giao diện dùng điều khiển native trên cả hai nền tảng.
+## Downloads
 
-## Tải xuống
-
-| Nền tảng | Bản tải 0.7.1 | Yêu cầu |
+| Platform | Version 0.7.1 | Requirements |
 | --- | --- | --- |
-| Android | [Shend-0.7.1.apk](https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/Shend-0.7.1.apk) | Android 10 trở lên |
-| Windows | [Shend-0.7.1-Windows-x64.zip](https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/Shend-0.7.1-Windows-x64.zip) | Windows x64, .NET Framework 4.x |
-| Kiểm tra file | [SHA256SUMS-0.7.1.txt](https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/SHA256SUMS-0.7.1.txt) | Mã SHA-256 của APK và ZIP |
+| Android | [Shend-0.7.1.apk](https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/Shend-0.7.1.apk) | Android 10 or later |
+| Windows | [Shend-0.7.1-Windows-x64.zip](https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/Shend-0.7.1-Windows-x64.zip) | Windows x64 and .NET Framework 4.x |
+| File verification | [SHA256SUMS-0.7.1.txt](https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/SHA256SUMS-0.7.1.txt) | SHA-256 checksums for the APK and ZIP |
 
-**0.7.1 là bản thử nghiệm.** Mã nguồn đã được kiểm thử giao thức và biên dịch trên cả hai nền tảng. Camera, giao diện Android và khả năng tìm thiết bị khi chạy nền vẫn cần kiểm chứng thêm trên thiết bị thật. Xem [giới hạn hiện tại](#giới-hạn-hiện-tại) trước khi sử dụng.
+**Version 0.7.1 is experimental.** Protocol tests and compilation have been completed for both platforms. The camera, Android interface and background discovery still need further physical-device validation. See the [release notes](https://github.com/caonguyennhathoang/shadrop/releases/tag/v0.7.1) and [current limitations](#current-limitations).
 
-## Shend giúp được gì?
+## Features
 
-### Gửi file giữa điện thoại và máy tính
+**Files and folders.** Transfer photos, videos and documents over HTTPS on your local network. Drag files into the Windows window or use the file picker. Send folders as ZIP archives. Recipients can review incoming requests, track progress and open received files from history.
 
-Chuyển ảnh, video và tài liệu qua HTTPS trong mạng nội bộ. Kéo file vào cửa sổ Windows hoặc dùng nút Chọn file. Chọn cả thư mục để gửi dưới dạng ZIP. Phía nhận có thể xem yêu cầu trước khi đồng ý, theo dõi tiến độ và mở lại file từ lịch sử.
+**Text and links.** Chat provides conversations, sent and received message bubbles, and a fixed input area. Right-click a message on Windows or press and hold it on Android to copy. Messages are stored locally on each device.
 
-### Gửi chữ và link trong một cuộc trò chuyện
+**Capture and send.** Choose a receiving laptop before opening the integrated Android camera. Leave **Tự gửi sau khi chụp** off to preview, retake or send each photo. Turn it on to capture successive photos and queue them for the selected laptop. Inspect pending photos and retry failures from the queue. Temporary copies are removed after the recipient confirms successful receipt.
 
-Mục Chat có danh sách hội thoại, bong bóng tin gửi/nhận và ô nhập cố định dưới cùng. Gửi một đường link trên điện thoại rồi sao chép trên PC, hoặc chuyển một đoạn văn bản theo chiều ngược lại. Chuột phải vào tin nhắn trên Windows hoặc nhấn giữ trên Android để sao chép. Nội dung được lưu cục bộ trên mỗi thiết bị.
+The camera operates only while its capture screen is open. Unsent photos remain in private application storage.
 
-### Chụp ảnh và gửi tới laptop
-
-Chọn laptop nhận ảnh rồi mở camera tích hợp trong ứng dụng Android.
-
-- Tắt **Tự gửi sau khi chụp** để xem trước ảnh, chụp lại hoặc bấm Gửi.
-- Bật công tắc để chụp liên tiếp, đưa từng ảnh vào hàng đợi gửi tới laptop đã chọn.
-- Xem ảnh chờ và gửi lại ảnh lỗi trong mục hàng đợi. Bản ảnh tạm được dọn sau khi bên nhận xác nhận thành công.
-
-Camera chỉ hoạt động khi màn chụp đang mở. Ảnh chưa gửi được lưu trong vùng riêng của ứng dụng.
-
-### Ít thao tác hơn trong công việc hằng ngày
-
-| Tiện ích | Cách sử dụng |
+| Convenience | How to use it |
 | --- | --- |
-| Chia sẻ từ ứng dụng Android khác | Chọn Share và gửi nội dung sang Shend |
-| Thiết bị yêu thích | Ghi nhớ thiết bị đã đối chiếu và nhận cập nhật tên có xác thực |
-| Kết nối bằng IP | Kết nối trực tiếp khi tìm tự động chưa thấy máy |
-| Chọn nơi lưu | Đặt thư mục nhận phù hợp với công việc |
-| Lịch sử truyền | Xem trạng thái và mở file đã nhận |
-| Khay hệ thống Windows | Đóng cửa sổ để tiếp tục chờ nhận |
-| Khởi động cùng Windows | Bật trong Cài đặt, có lựa chọn mở thu nhỏ |
-| Menu chuột phải Windows | Bật trong Cài đặt để chọn file từ File Explorer |
-| Giao diện | Chọn sáng, tối hoặc theo hệ thống, với nhãn chính bằng tiếng Việt và tiếng Anh |
+| Android sharing | Choose Share in another app and send content to Shend |
+| Favourites | Remember verified devices and receive authenticated name updates |
+| Connect by IP | Connect directly when discovery does not find a device |
+| Receive folder and history | Choose an output folder and inspect completed transfers |
+| Windows tray | Close the window while continuing to wait for transfers |
+| Start with Windows | Enable in Settings, optionally starting minimized |
+| Windows context menu | Enable in Settings to select files from Explorer |
+| Appearance | Light, dark or system theme, with primary controls in Vietnamese and English |
 
-## Bắt đầu sử dụng
+## Get started
 
-1. Tải APK và ZIP từ bảng phía trên. Cài APK trên Android. Với Windows, giải nén **toàn bộ ZIP** rồi mở Shend.exe trong thư mục vừa giải nén.
-2. Mở Shend trên hai thiết bị và kết nối chúng vào cùng mạng nội bộ. Nếu không thấy thiết bị, thử **Kết nối bằng IP**.
-3. Với lần kết nối đầu, xem mã trong Cài đặt trên chính thiết bị nhận và đối chiếu trước khi gửi.
-4. Chọn file hoặc mở Chat để chuyển nội dung. Với camera, chọn laptop trước khi chụp.
+1. Install the APK on Android. On Windows, extract the **entire ZIP** and run `Shend.exe` from that folder.
+2. Open Shend on both devices and join the same local network. Try **Connect by IP** if discovery fails.
+3. For a first connection, view the code in Settings on the receiving device itself and compare it before sending.
+4. Select files or open Chat. For photos, choose a laptop before capturing.
 
-Windows có thể hỏi quyền tường lửa khi ứng dụng bắt đầu nhận kết nối. Chỉ cho phép trên mạng và phạm vi bạn tin cậy. Trên Android, dịch vụ nhận file chạy nền có thông báo **Shend đang chờ nhận**, kèm nút Dừng.
+Windows may ask for firewall permission when the app begins receiving connections. Allow access only on networks you trust. Android displays a **Shend đang chờ nhận** notification with a Stop action while the receiving service is running.
 
-Thiết bị chưa được tin cậy cần xác nhận yêu cầu nhận file hoặc đối chiếu mã để mở cuộc trò chuyện. Thiết bị yêu thích đã ghép đôi có thể tự nhận file đến 1 GiB mỗi lượt. Quan hệ tin cậy được lưu riêng theo từng chiều.
+Untrusted devices require approval for files or code verification before opening a conversation. Paired favourites can automatically accept up to 1 GiB per transfer. Trust is stored independently in each direction.
 
-## Cập nhật và giữ dữ liệu
+## Update without losing data
 
-**Android** — Cài đè APK chính thức lên bản cũ. Package app.neardrop, vùng dữ liệu và tên khóa Keystore được giữ để tương thích. APK 0.7.1 dùng cùng chứng chỉ ký với bản chính thức trước đó. Không gỡ ứng dụng hoặc xóa dữ liệu nếu muốn giữ lịch sử, favourites và nhận dạng thiết bị.
+**Android** — Install the official APK over the previous version. The `app.neardrop` package, storage and Keystore names remain for compatibility. Version 0.7.1 uses the same signing certificate as earlier official builds. Keep the app installed and do not clear its data to retain history, favourites and device identity.
 
-**Windows** — Thoát Shend từ khay hệ thống rồi thay các file chương trình bằng nội dung ZIP mới. Giữ thư mục dữ liệu hiện có. Tên ứng dụng hiển thị là Shend, còn thư mục dữ liệu mặc định %LOCALAPPDATA%\NearDrop được giữ để tương thích với các bản trước.
+**Windows** — Exit Shend from the system tray, then replace program files with the new ZIP contents. Keep existing application data. The default `%LOCALAPPDATA%\NearDrop` data directory remains for compatibility.
 
-Bản tự build có chứng chỉ APK khác sẽ không cài đè được lên APK chính thức. Giữ riêng khóa ký nếu bạn phân phối và duy trì một bản build của mình.
+A community build with a different APK certificate cannot replace the official APK in place. Keep your signing key private if you distribute and maintain your own build.
 
-## Quyền riêng tư và bảo mật
+## Privacy and security
 
-- File, ảnh và tin nhắn truyền trực tiếp qua HTTPS/TLS 1.2 trở lên.
-- Mỗi cài đặt tự tạo khóa riêng. Khóa cá nhân của người phát triển không được đóng vào mã nguồn hay gói cài đặt.
-- Windows bảo vệ khóa nhận dạng bằng DPAPI của tài khoản hiện tại. Android dùng Android Keystore cho khóa nhận dạng và khóa TLS.
-- Đối chiếu mã lần đầu, chữ ký yêu cầu và kiểm tra khóa thiết bị giúp xác thực bên gửi/nhận. Nếu khóa đã lưu không khớp, ứng dụng từ chối kết nối đó.
-- File nhận được kiểm tra SHA-256 trước khi hoàn tất. File và link không tự mở sau khi nhận.
-- Không có tài khoản đám mây, analytics hoặc máy chủ lưu/chuyển tiếp file.
-- Chat, ảnh chờ, lịch sử và favourites nằm trên thiết bị. Chưa có cơ chế mã hóa riêng toàn bộ lịch sử chat khi lưu trên đĩa.
+- Files, photos and messages transfer directly over HTTPS with TLS 1.2 or later.
+- Each installation generates its own private keys. The developer's personal keys are not included in source or releases.
+- Windows protects identity keys with the current account's DPAPI. Android uses Android Keystore for identity and transport keys.
+- Initial code verification, signed requests and device-key checks authenticate peers. Connections are rejected when a saved key does not match.
+- Received files are checked with SHA-256 before completion. Files and links do not open automatically.
+- There are no cloud accounts, analytics or file-storage and relay servers.
+- Chats, queued photos, history and favourites stay on the device. Chat history does not currently have a separate full-history encryption layer on disk.
 
-Tìm thiết bị tự động phát tên thiết bị và khóa công khai trong mạng LAN. Người trên cùng mạng vẫn có thể quan sát địa chỉ IP, thời điểm và lưu lượng truyền. Hãy ghép đôi trên mạng tin cậy và đối chiếu mã ngoài kênh tìm tự động.
+Automatic discovery broadcasts device names and public keys on the LAN. Others on the network can still observe IP addresses, traffic timing and volume. Pair on a trusted network and compare codes independently of discovery.
 
-Kho mã nguồn và gói phát hành không chứa cấu hình cá nhân, lịch sử chat, ảnh chờ, mật khẩu, token truy cập hoặc khóa ký APK. Xem [SECURITY.md](SECURITY.md) khi báo cáo vấn đề bảo mật.
+The repository and releases exclude personal configuration, chats, queued photos, passwords, access tokens and APK signing keys. See [SECURITY.md](SECURITY.md) to report a security issue.
 
-## Giới hạn hiện tại
+## Current limitations
 
-- Chưa tiếp tục được phần file đã truyền dở sau khi mất kết nối.
-- Android chạy nền vẫn có thể bị hạn chế bởi hệ điều hành, chế độ tiết kiệm pin hoặc chính sách riêng của nhà sản xuất. Thông báo còn hiện chưa đủ chứng minh thiết bị vẫn tìm và nhận được file.
-- Wi-Fi khách, cách ly thiết bị, VPN và tường lửa có thể ngăn tìm hoặc kết nối giữa hai máy.
-- Camera và bố cục native Android cần thử thêm trên các thiết bị, độ phân giải và hướng màn hình khác nhau.
-- Giao diện Chat mới trên Windows chưa hoàn tất kiểm tra hình thức trực tiếp trong phiên phát hành này. Kiểm thử giao thức không thay thế kiểm thử giao diện và thiết bị thật.
-- Chat lưu tối đa 200 tin và khoảng 1 MiB nội dung mỗi thiết bị. Tin nhắn tối đa 64 KiB. Hàng đợi ảnh giới hạn 50 ảnh chưa gửi, với ngưỡng dung lượng kiểm tra 200 MiB.
-- Một số thông báo lỗi chi tiết vẫn chỉ có tiếng Việt. Chưa có kiểm toán bảo mật độc lập.
+- Interrupted transfers cannot resume from their previous offset.
+- Android background operation can be limited by the OS, battery-saving features or manufacturer policies. A visible notification alone does not prove that discovery and receiving still work.
+- Guest Wi-Fi, device isolation, VPNs and firewalls can prevent connectivity.
+- The camera and native Android layouts need further testing across devices, resolutions and orientations.
+- The new Windows Chat interface has not completed direct visual verification for this release. Protocol tests do not replace UI or physical-device testing.
+- Chat stores up to 200 messages and approximately 1 MiB per device. Individual messages are limited to 64 KiB. The photo queue permits 50 unsent photos, with a 200 MiB capacity check.
+- Some detailed errors remain in Vietnamese. There has been no independent security audit.
 
-Shend là một triển khai độc lập. Ứng dụng chưa tương thích giao thức LocalSend.
+Shend is an independent implementation and is not currently compatible with the LocalSend protocol.
 
-## Phát triển
+## Development
 
-Cài Node.js 22 trở lên. Tại thư mục mã nguồn, chạy
+Install Node.js 22 or later, then run from the source directory.
 
 ~~~powershell
 npm ci
 npm test
 ~~~
 
-### Build Windows
+### Windows build
 
-Build trên Windows có .NET Framework C# compiler và Node.js.
+Build on Windows with the .NET Framework C# compiler and Node.js installed.
 
 ~~~powershell
 ./scripts/build.ps1 -WindowsOnly
 ~~~
 
-Giao diện dùng WinForms. Backend truyền file dùng Node.js được đóng kèm trong ZIP. Không cần cài WebView2 cho giao diện Shend.
+The UI uses WinForms. The Node.js backend is bundled in the ZIP. Shend's native interface does not require WebView2.
 
-### Build Android
+### Android build
 
 ~~~powershell
 ./scripts/build.ps1 -AndroidOnly -Sdk C:/toolchains/shend -Java C:/toolchains/jdk/bin/java.exe
 ~~~
 
-Thư mục toolchain cần có các thành phần sau.
-
-| Đường dẫn | Thành phần |
+| Toolchain path | Component |
 | --- | --- |
-| android-35/android.jar | Android API 35 |
-| android-15/ | Android build-tools 35, gồm AAPT, D8, zipalign và apksigner |
-| ecj.jar | Eclipse Java compiler hỗ trợ Java 8 |
+| `android-35/android.jar` | Android API 35 |
+| `android-15/` | Android build-tools 35 with AAPT, D8, zipalign and apksigner |
+| `ecj.jar` | Eclipse Java compiler with Java 8 support |
 
-android-15 là tên thư mục toolchain được giữ từ trước. Target SDK hiện tại là 35. Android dùng Java và Android Views, gọi trực tiếp bộ truyền file mà không cần WebView. Script build lưu khóa ký APK bên ngoài repo trong vùng dữ liệu người dùng.
+The `android-15` folder name is retained from the earlier layout. The target SDK is 35. Android uses Java and Android Views and calls the transfer engine directly without a WebView. The build script stores APK signing material outside the repository in the user's local application-data directory.
 
-### Kiểm thử và cấu trúc
+### Tests and source layout
 
-- npm test chạy kiểm thử giao thức, truyền file, favourites, TLS, Chat và kiểm tra thiết bị đã biết khi mất tín hiệu tìm tự động.
-- node tests/ui.cjs kiểm tra giao diện web cũ bằng Microsoft Edge. Bộ này không xác nhận giao diện native Windows hoặc Android hiện tại.
-- Shend.exe --smoke-test thử các luồng cơ bản của bản Windows đã build bằng dữ liệu thử riêng.
-- Desktop.cs và Messenger.cs chứa giao diện Windows. android/ chứa giao diện, camera và dịch vụ Android. Các file .cjs ở gốc chứa backend Windows.
+| Entry | Purpose |
+| --- | --- |
+| `npm test` | Protocol, transfers, favourites, TLS, Chat and known-device checks when discovery is unavailable |
+| `node tests/ui.cjs` | Older web UI tests through Microsoft Edge. These do not validate the native interfaces |
+| `Shend.exe --smoke-test` | Basic workflows of a built Windows app using separate test data |
+| `Desktop.cs`, `Messenger.cs` | Windows interface |
+| `android/` | Android interface, camera and service |
+| Root `.cjs` files | Windows backend |
 
-Kết quả build nằm trong build/ và releases/, được loại khỏi Git. Không commit khóa, dữ liệu ứng dụng, log cá nhân hay ảnh chụp màn hình chứa thông tin riêng.
+Build output goes to ignored `build/` and `releases/` directories. Keep keys, application data, personal logs and screenshots with private information out of commits.
 
-## Đóng góp và giấy phép
+## Contributing and license
 
-Mở issue để mô tả lỗi, kèm phiên bản ứng dụng, hệ điều hành và các bước tái hiện. Che tên thiết bị, địa chỉ riêng và thông tin cá nhân trước khi gửi log hoặc ảnh. Không đăng mật khẩu, token, khóa riêng hay mã ghép đôi.
+Open an issue with the app version, operating system and steps to reproduce. Redact device names, private addresses and personal information from logs and screenshots. Never post passwords, tokens, private keys or pairing codes.
 
-Mã nguồn được phát hành theo [MIT License](LICENSE). Các thành phần bên thứ ba giữ giấy phép riêng, được liệt kê trong [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Source is available under the [MIT License](LICENSE). Third-party components retain their own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
