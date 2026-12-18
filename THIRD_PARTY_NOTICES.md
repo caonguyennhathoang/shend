@@ -9,8 +9,6 @@ Project source is MIT licensed. Third-party components are not relicensed.
   https://github.com/digitalbazaar/forge
 - yazl: MIT. https://github.com/thejoshwolfe/yazl
 - buffer-crc32: MIT. https://github.com/brianloveswords/buffer-crc32
-- Microsoft.Web.WebView2: distributed under Microsoft's WebView2 NuGet license,
-  included with the Windows distribution. The WebView2 runtime is separately installed.
 - esbuild (build dependency): MIT. https://github.com/evanw/esbuild
 - playwright-core (test dependency): Apache-2.0. https://github.com/microsoft/playwright
 

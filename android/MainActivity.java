@@ -7,7 +7,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.provider.*;
-import android.webkit.*;
+
 import android.view.*;
 import android.widget.Toast;
 import java.io.*;
@@ -26,32 +26,18 @@ import java.util.*;
 import java.util.concurrent.*;
 import org.json.*;
 
-public class MainActivity extends Activity {
-  WebView web; Engine engine; WifiManager.MulticastLock multicast;
+public class MainActivity extends NativeScreen {
   @Override public void onCreate(Bundle saved) {
     super.onCreate(saved);
-    getWindow().setStatusBarColor(0xfff7f9fd);getWindow().setNavigationBarColor(0xfff7f9fd);
-    getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     try {
-      WifiManager wifi=(WifiManager)getApplicationContext().getSystemService(WIFI_SERVICE);
-      if(wifi!=null){multicast=wifi.createMulticastLock("NearDrop discovery");multicast.setReferenceCounted(false);multicast.acquire();}
-      Intent service=new Intent(this,TransferService.class);startForegroundService(service);engine=TransferService.ensure(this);
-      web=new WebView(this);setContentView(web);web.setBackgroundColor(0xfff7f9fd);
-      WebSettings settings=web.getSettings();settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);settings.setAllowFileAccess(false);settings.setAllowContentAccess(false);settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-      web.addJavascriptInterface(new Bridge(),"Native");
-      web.setWebViewClient(new WebViewClient(){@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest request){return !request.getUrl().toString().startsWith("http://127.0.0.1:"+engine.uiPort+"/");}});
-      web.setWebChromeClient(new WebChromeClient());web.loadUrl("http://127.0.0.1:"+engine.uiPort+"/#key="+engine.key);if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=android.content.pm.PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},20);receiveShare(getIntent());
-    }catch(Exception e){new AlertDialog.Builder(this).setTitle("Không mở được NearDrop").setMessage(e.getMessage()).setPositiveButton("Đóng",(d,w)->finish()).show();}
-  }
-  class Bridge {
-    @JavascriptInterface public void pickFolder(){runOnUiThread(()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),8));}
-    @JavascriptInterface public void destination(){runOnUiThread(()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),9));}
-    @JavascriptInterface public void stopBackground(){stopService(new Intent(MainActivity.this,TransferService.class));runOnUiThread(()->finish());}
-    @JavascriptInterface public void pickFiles(){runOnUiThread(()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);startActivityForResult(i,7);});}
-    @JavascriptInterface public void openFolder(){runOnUiThread(()->{try{Intent i=new Intent(Intent.ACTION_VIEW);i.setDataAndType(Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload%2FNearDrop"),"vnd.android.document/directory");i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivity(i);}catch(Exception e){Toast.makeText(MainActivity.this,"Mở ứng dụng Tệp > Download > NearDrop",Toast.LENGTH_LONG).show();}});}
-  }
-  @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(result!=RESULT_OK||data==null)return;if(request==8||request==9){Uri tree=data.getData();try{getContentResolver().takePersistableUriPermission(tree,data.getFlags()&(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION));if(request==9){engine.prefs.edit().putString("destination",tree.toString()).apply();}else engine.workers.execute(()->{try{engine.zipTree(tree);}catch(Exception e){runOnUiThread(()->Toast.makeText(this,e.getMessage(),Toast.LENGTH_LONG).show());}});}catch(Exception e){Toast.makeText(this,e.getMessage(),Toast.LENGTH_LONG).show();}return;}if(request!=7)return;
+      startForegroundService(new Intent(this,TransferService.class));
+      engine=TransferService.ensure(this);
+      initScreen();
+      if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},20);
+      receiveShare(getIntent());
+    }catch(Exception e){new AlertDialog.Builder(this).setTitle("Không mở được Shend").setMessage(e.getMessage()).setPositiveButton("Đóng",(d,w)->finish()).show();}
+  }  @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(result!=RESULT_OK||data==null)return;if(request==8||request==9){Uri tree=data.getData();try{getContentResolver().takePersistableUriPermission(tree,data.getFlags()&(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION));if(request==9){engine.prefs.edit().putString("destination",tree.toString()).apply();}else engine.workers.execute(()->{try{engine.zipTree(tree);}catch(Exception e){runOnUiThread(()->Toast.makeText(this,e.getMessage(),Toast.LENGTH_LONG).show());}});}catch(Exception e){Toast.makeText(this,e.getMessage(),Toast.LENGTH_LONG).show();}return;}if(request!=7)return;
     ArrayList<Uri> uris=new ArrayList<>();if(data.getClipData()!=null){for(int i=0;i<data.getClipData().getItemCount();i++)uris.add(data.getClipData().getItemAt(i).getUri());}else if(data.getData()!=null)uris.add(data.getData());
     engine.workers.execute(()->{try{for(Uri uri:uris){if(engine.selected.size()>=1000)break;try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(SecurityException ignored){}String name="file";long size=-1;
       try(Cursor c=getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE},null,null,null)){if(c!=null&&c.moveToFirst()){name=c.getString(0);if(!c.isNull(1))size=c.getLong(1);}}
@@ -61,8 +47,6 @@ public class MainActivity extends Activity {
   }
   @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);receiveShare(intent);}
   void receiveShare(Intent intent){if(intent==null||engine==null)return;String action=intent.getAction();if(!Intent.ACTION_SEND.equals(action)&&!Intent.ACTION_SEND_MULTIPLE.equals(action))return;ArrayList<Uri> list=new ArrayList<>();if(Intent.ACTION_SEND_MULTIPLE.equals(action)){ArrayList<Uri> streams=intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);if(streams!=null)list.addAll(streams);}else{Uri stream=intent.getParcelableExtra(Intent.EXTRA_STREAM);if(stream!=null)list.add(stream);}CharSequence text=intent.getCharSequenceExtra(Intent.EXTRA_TEXT);engine.workers.execute(()->{try{for(Uri uri:list){if(!"content".equals(uri.getScheme()))continue;Source f=new Source();f.id=random();f.uri=uri;try(Cursor c=getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE},null,null,null)){if(c==null||!c.moveToFirst()||c.isNull(1))throw new IOException("Hãy tải file về máy trước khi chia sẻ");f.name=c.getString(0);f.size=c.getLong(1);}engine.selected.add(f);}if(text!=null)engine.addText(text.toString());}catch(Exception e){runOnUiThread(()->Toast.makeText(this,e.getMessage(),Toast.LENGTH_LONG).show());}});}
-  @Override public void onBackPressed(){if(web!=null){web.evaluateJavascript("document.getElementById('inputDialog').open ? document.getElementById('inputDialog').close() : document.querySelector('[data-tab=send]').click()",null);}else super.onBackPressed();}
-  @Override protected void onDestroy(){if(multicast!=null&&multicast.isHeld())multicast.release();if(web!=null){web.removeJavascriptInterface("Native");web.destroy();}super.onDestroy();}
   static String random(){byte[] b=new byte[24];new SecureRandom().nextBytes(b);return hex(b);}
   static String hex(byte[] b){StringBuilder s=new StringBuilder();for(byte v:b)s.append(String.format(Locale.ROOT,"%02x",v&255));return s.toString();}
   static JSONObject obj(Object... pairs){JSONObject o=new JSONObject();try{for(int i=0;i<pairs.length;i+=2)o.put((String)pairs[i],pairs[i+1]);}catch(Exception e){throw new RuntimeException(e);}return o;}
@@ -76,11 +60,11 @@ public class MainActivity extends Activity {
     JSONObject json(){JSONArray list=new JSONArray();for(Source f:files)list.put(f.json());return obj("id",id,"deviceName",deviceName,"canFavorite",verifiedKey!=null,"direction",direction,"files",list,"total",total,"transferred",transferred,"status",status,"message",message,"createdAt",createdAt);}
   }
   static class Engine {
-    final Context activity;final ContentResolver resolver;final String id,key=random();String name,notice="";volatile boolean running=true;int port=45878,uiPort;ServerSocket uiServer;SSLContext tlsContext;
+    final Context activity;final ContentResolver resolver;final String id;String name,notice="";volatile boolean running=true;int port=45878;SSLContext tlsContext;
     final CopyOnWriteArrayList<Source> selected=new CopyOnWriteArrayList<>();final ConcurrentHashMap<String,Peer> peers=new ConcurrentHashMap<>();
-    final ConcurrentHashMap<String,Transfer> transfers=new ConcurrentHashMap<>();final ThreadPoolExecutor workers=new ThreadPoolExecutor(12,12,0,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<Runnable>(24));final ScheduledExecutorService timer=Executors.newSingleThreadScheduledExecutor();
+    final ConcurrentHashMap<String,Transfer> transfers=new ConcurrentHashMap<>();final ThreadPoolExecutor workers=new ThreadPoolExecutor(12,12,30,TimeUnit.SECONDS,new ArrayBlockingQueue<Runnable>(24));final ScheduledExecutorService timer=Executors.newSingleThreadScheduledExecutor();
     ServerSocket server;MulticastSocket udp;android.content.SharedPreferences prefs;File root;PowerManager.WakeLock wake;String publicKey;PrivateKey privateKey;JSONObject favorites,recipients,replays;ConcurrentHashMap<String,long[]> rates=new ConcurrentHashMap<>();
-    Engine(Context a){activity=a;resolver=a.getContentResolver();root=new File(a.getFilesDir(),"incoming");root.mkdirs();for(File f:root.listFiles())delete(f);
+    Engine(Context a){workers.allowCoreThreadTimeOut(true);activity=a;resolver=a.getContentResolver();root=new File(a.getFilesDir(),"incoming");root.mkdirs();for(File f:root.listFiles())delete(f);
       prefs=a.getSharedPreferences("neardrop",MODE_PRIVATE);port=prefs.getInt("listenPort",45878);id=prefs.getString("id",random());name=prefs.getString("name",Build.MODEL);prefs.edit().putString("id",id).apply();
       try{favorites=new JSONObject(prefs.getString("favorites","{}"));recipients=new JSONObject(prefs.getString("recipients","{}"));replays=new JSONObject(prefs.getString("replays","{}"));KeyStore store=KeyStore.getInstance("AndroidKeyStore");store.load(null);
         if(!store.containsAlias("NearDropTLS")&&prefs.contains("privateKey")){
@@ -138,14 +122,9 @@ public class MainActivity extends Activity {
     static String pairingCode(String key)throws Exception{return hex(MessageDigest.getInstance("SHA-256").digest(Base64.decode(key,Base64.DEFAULT))).substring(0,12).toUpperCase(Locale.ROOT);}
     static byte[] offerMessage(JSONObject b)throws Exception{StringBuilder s=new StringBuilder(b.getJSONObject("device").getString("id")).append('\n').append(b.getJSONObject("device").getString("name")).append('\n').append(b.getString("recipientKey")).append('\n').append(b.getLong("timestamp")).append('\n').append(b.getString("id")).append('\n').append(b.getString("secret"));JSONArray files=b.getJSONArray("files");for(int i=0;i<files.length();i++){JSONObject f=files.getJSONObject(i);s.append('\n').append(f.getString("id")).append(':').append(f.getLong("size")).append(':').append(Base64.encodeToString(f.getString("name").getBytes(StandardCharsets.UTF_8),Base64.NO_WRAP));}return s.toString().getBytes(StandardCharsets.UTF_8);}
     ArrayList<String> addresses(){ArrayList<String> a=new ArrayList<>();try{Enumeration<NetworkInterface> nets=NetworkInterface.getNetworkInterfaces();while(nets.hasMoreElements()){NetworkInterface n=nets.nextElement();if(!n.isUp()||n.isLoopback())continue;Enumeration<InetAddress> ips=n.getInetAddresses();while(ips.hasMoreElements()){InetAddress ip=ips.nextElement();if(ip instanceof Inet4Address&&local(ip.getHostAddress()))a.add(ip.getHostAddress());}}}catch(Exception ignored){}return a;}
-    JSONObject state(){JSONArray ps=new JSONArray(),ts=new JSONArray(),fs=new JSONArray();long now=System.currentTimeMillis();for(Peer p:peers.values())if(now-p.seen<18000)try{JSONObject item=p.json();JSONObject favorite=favorites.optJSONObject(p.id),recipient=recipients.optJSONObject(p.id);item.put("trusted",(favorite!=null&&favorite.optBoolean("paired")&&p.publicKey.equals(favorite.optString("publicKey")))||(recipient!=null&&p.publicKey.equals(recipient.optString("publicKey"))));ps.put(item);}catch(Exception ignored){}
-      ArrayList<Transfer> ordered=new ArrayList<>(transfers.values());Collections.sort(ordered,(a,b)->Long.compare(b.createdAt,a.createdAt));for(int i=0;i<Math.min(60,ordered.size());i++)ts.put(ordered.get(i).json());for(Source f:selected)fs.put(f.json());
-      JSONArray favs=new JSONArray();synchronized(favorites){Iterator<String> keys=favorites.keys();while(keys.hasNext()){String k=keys.next();favs.put(obj("id",k,"name",favorites.optJSONObject(k).optString("name")));}}
-      JSONObject self=info();try{self.put("display",new JSONObject(prefs.getString("display","{}")));self.put("pairingCode",pairingCode(publicKey));self.put("addresses",new JSONArray(addresses()));self.put("downloadDir",prefs.getString("destination","Download/NearDrop"));}catch(Exception ignored){}return obj("favorites",favs,"self",self,"peers",ps,"transfers",ts,"selected",fs,"notice",notice);
-    }
-    void start()throws Exception {loadHistory();
+    CameraQueue cameraQueue;ChatStore chats;
+    void start()throws Exception {loadHistory();cameraQueue=new CameraQueue(this);chats=new ChatStore(this);
       for(int i=0;;i++){try{server=tlsContext.getServerSocketFactory().createServerSocket();((SSLServerSocket)server).setEnabledProtocols(new String[]{"TLSv1.2","TLSv1.3"});server.setReuseAddress(true);server.bind(new InetSocketAddress("0.0.0.0",port));break;}catch(BindException e){if(i>=20)throw e;port++;}}
-      uiServer=new ServerSocket(0,20,InetAddress.getByName("127.0.0.1"));uiPort=uiServer.getLocalPort();new Thread(()->{while(running){try{Socket s=uiServer.accept();s.setSoTimeout(15000);try{workers.execute(()->handle(s));}catch(RejectedExecutionException full){s.close();}}catch(Exception e){if(!running)break;}}},"NearDrop local UI").start();
       new Thread(()->{while(running){try{Socket s=server.accept();s.setSoTimeout(30000);workers.execute(()->handle(s));}catch(Exception e){if(!running)break;}}},"NearDrop HTTP").start();
       try{udp=new MulticastSocket(null);udp.setReuseAddress(true);udp.bind(new InetSocketAddress(45877));udp.setTimeToLive(1);udp.setBroadcast(true);
         for(String ip:addresses())try{udp.joinGroup(new InetSocketAddress("239.255.77.77",45877),NetworkInterface.getByInetAddress(InetAddress.getByName(ip)));}catch(Exception ignored){}
@@ -154,13 +133,28 @@ public class MainActivity extends Activity {
           Peer peer=peer(p,host);boolean fresh=!peers.containsKey(peer.id);peers.put(peer.id,peer);if(peers.size()>256)peers.remove(peers.keys().nextElement());if(fresh)announce();
         }catch(Exception e){if(!running)break;}}},"NearDrop discovery").start();
       }catch(Exception e){notice="Tìm tự động chưa hoạt động. Hãy kết nối bằng địa chỉ IP.";}
-      timer.scheduleAtFixedRate(()->{announce();try{if(workers.getActiveCount()<8)workers.execute(()->refreshFavoriteNames());}catch(Exception ignored){}boolean active=false;long now=System.currentTimeMillis();for(Transfer t:transfers.values()){if(t.direction.equals("in")&&t.status.equals("receiving")&&now-t.touched>120000)cancel(t,"Phiên nhận không hoạt động đã hết hạn");if(transfers.size()>100&&!Arrays.asList("waiting","receiving","sending","verifying").contains(t.status))transfers.remove(t.id);if(t.direction.equals("in")&&t.status.equals("waiting")&&now-t.createdAt>90000){t.status="expired";t.message="Yêu cầu đã hết hạn";}if(t.status.equals("sending")||t.status.equals("receiving")||t.status.equals("verifying"))active=true;}
+      timer.scheduleAtFixedRate(()->{try{announce();if(cameraQueue!=null)cameraQueue.kick();try{if(workers.getActiveCount()<8)workers.execute(()->refreshFavoriteNames());}catch(Exception ignored){}boolean active=false;long now=System.currentTimeMillis();for(Transfer t:transfers.values()){if(t.direction.equals("in")&&t.status.equals("receiving")&&now-t.touched>120000)cancel(t,"Phiên nhận không hoạt động đã hết hạn");if(transfers.size()>100&&!Arrays.asList("waiting","receiving","sending","verifying").contains(t.status))transfers.remove(t.id);if(t.direction.equals("in")&&t.status.equals("waiting")&&now-t.createdAt>90000){t.status="expired";t.message="Yêu cầu đã hết hạn";}if(t.status.equals("sending")||t.status.equals("receiving")||t.status.equals("verifying"))active=true;}
         if(active&&!wake.isHeld())wake.acquire(10*60*1000L);else if(!active&&wake.isHeld())wake.release();
-      },0,4,TimeUnit.SECONDS);
+      }catch(Exception e){android.util.Log.e("Shend","Background maintenance failed",e);}},0,4,TimeUnit.SECONDS);
     }
     Peer peer(JSONObject o,String host)throws Exception {Peer p=new Peer();p.id=o.getString("id");p.publicKey=o.optString("publicKey");p.name=o.optString("name","Thiết bị");if(p.name.length()>80)p.name=p.name.substring(0,80);p.platform=o.optString("platform").equals("android")?"android":"windows";p.port=o.getInt("port");if(p.port<1||p.port>65535||p.id.length()>80||p.id.isEmpty())throw new IOException("Thiết bị không hợp lệ");p.host=host;p.seen=System.currentTimeMillis();return p;}
     void refreshFavoriteNames(){for(Peer p:peers.values()){JSONObject favorite;synchronized(favorites){favorite=favorites.optJSONObject(p.id);}if(favorite==null||p.name.equals(favorite.optString("name")))continue;try{JSONObject info=request(p.host,p.port,"GET","/v1/info",null,favorite.optString("publicKey"));synchronized(favorites){if(info.optString("id").equals(p.id)&&info.optString("publicKey").equals(favorite.optString("publicKey"))){favorite.put("name",info.optString("name"));prefs.edit().putString("favorites",favorites.toString()).apply();}}}catch(Exception ignored){}}}
-    void announce(){if(udp==null||udp.isClosed())return;byte[] data=info().toString().getBytes(StandardCharsets.UTF_8);for(String host:new String[]{"239.255.77.77","255.255.255.255"})try{udp.send(new DatagramPacket(data,data.length,InetAddress.getByName(host),45877));}catch(Exception ignored){}}
+    void announce(){
+      MulticastSocket socket=udp;if(!running||socket==null||socket.isClosed())return;
+      long now=System.currentTimeMillis();ArrayList<String> recent=new ArrayList<>();
+      for(Peer peer:peers.values())if(now-peer.seen<300000)recent.add(peer.host);
+      byte[] data=info().toString().getBytes(StandardCharsets.UTF_8);
+      for(String host:DiscoveryTargets.of(recent))try{socket.send(new DatagramPacket(data,data.length,InetAddress.getByName(host),45877));}catch(Exception ignored){}
+    }
+    void refreshDiscoveryNetwork(android.net.Network network){
+      if(!running)return;
+      try{workers.execute(()->{
+        MulticastSocket socket=udp;if(socket==null||socket.isClosed())return;
+        try{network.bindSocket(socket);}catch(Exception e){android.util.Log.w("Shend","Wi-Fi discovery socket binding failed",e);}
+        for(String ip:addresses())try{socket.joinGroup(new InetSocketAddress("239.255.77.77",45877),NetworkInterface.getByInetAddress(InetAddress.getByName(ip)));}catch(Exception ignored){}
+        announce();
+      });}catch(RejectedExecutionException ignored){}
+    }
     static String line(InputStream in)throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();for(int c;(c=in.read())!=-1;){if(c=='\n')break;if(c!='\r')out.write(c);if(out.size()>8192)throw new IOException("Header quá lớn");}return out.toString("UTF-8");}
     static JSONObject body(InputStream in,long length)throws Exception{if(length<0||length>1048576)throw new IOException("Yêu cầu quá lớn");byte[] data=new byte[(int)length];int offset=0;while(offset<data.length){int n=in.read(data,offset,data.length-offset);if(n<0)throw new EOFException();offset+=n;}return new JSONObject(data.length==0?"{}":new String(data,StandardCharsets.UTF_8));}
     static void reply(OutputStream out,int status,JSONObject data)throws IOException{byte[] bytes=data.toString().getBytes(StandardCharsets.UTF_8);replyBytes(out,status,"application/json; charset=utf-8",bytes);}
@@ -170,15 +164,10 @@ public class MainActivity extends Activity {
       BufferedInputStream in=new BufferedInputStream(s.getInputStream());OutputStream out=s.getOutputStream();try{
       String[] request=line(in).split(" ");if(request.length<2)throw new IOException("HTTP không hợp lệ");String method=request[0],route=request[1].split("\\?")[0];Map<String,String> headers=new HashMap<>();int headerSize=0;
       for(String l;!(l=line(in)).isEmpty();){headerSize+=l.length();if(headerSize>32768)throw new IOException("Header quá lớn");int colon=l.indexOf(':');if(colon>0)headers.put(l.substring(0,colon).toLowerCase(Locale.ROOT),l.substring(colon+1).trim());}
-      long length=Long.parseLong(headers.getOrDefault("content-length","0"));String remote=s.getInetAddress().getHostAddress();String origin=headers.get("origin");if(origin!=null&&!origin.equals("http://127.0.0.1:"+uiPort)){reply(out,403,obj("error","Origin không hợp lệ"));return;}
-      if(route.startsWith("/api/")){
-        if(!s.getInetAddress().isLoopbackAddress()||!key.equals(headers.get("x-neardrop-key"))){reply(out,403,obj("error","Không có quyền"));return;}
-        if(route.equals("/api/diagnose")&&method.equals("POST")){JSONArray checks=new JSONArray();for(Peer p:peers.values()){try{request(p.host,p.port,"GET","/v1/info",null);checks.put(obj("name",p.name,"address",p.host+":"+p.port,"ok",true));}catch(Exception e){checks.put(obj("name",p.name,"address",p.host+":"+p.port,"ok",false,"error",e.getMessage()));}}reply(out,200,obj("checks",checks,"explanation","Kiểm tra chiều gửi đi. Nếu gửi được nhưng không nhận được hãy kiểm tra tường lửa bên nhận."));return;}if(route.equals("/api/state")&&method.equals("GET")){reply(out,200,state());return;}
-        if(!method.equals("POST")){reply(out,405,obj("error","Method"));return;}
-        JSONObject b=body(in,length);control(route,b);reply(out,200,obj("ok",true));return;
-      }
+      long length=Long.parseLong(headers.getOrDefault("content-length","0"));String remote=s.getInetAddress().getHostAddress();String origin=headers.get("origin");if(origin!=null){reply(out,403,obj("error","Origin không hợp lệ"));return;}
       if(route.startsWith("/v1/")&&!(s instanceof SSLSocket)){reply(out,403,obj("error","Yêu cầu HTTPS"));return;}
       if(!local(remote)){reply(out,403,obj("error","Chỉ dùng trong mạng nội bộ"));return;}
+      if(route.equals("/v1/chat")&&method.equals("POST")){reply(out,200,chats.receive(body(in,length),remote));return;}
       if(route.equals("/v1/info")&&method.equals("GET")){reply(out,200,info());return;}
       if(route.equals("/v1/offer")&&method.equals("POST")){
         long[] rate=rates.computeIfAbsent(remote,k->new long[]{System.currentTimeMillis(),0});synchronized(rate){if(System.currentTimeMillis()-rate[0]>60000){rate[0]=System.currentTimeMillis();rate[1]=0;}if(++rate[1]>12){reply(out,429,obj("error","Quá nhiều yêu cầu. Thử lại sau một phút"));return;}}if(rates.size()>256)rates.remove(rates.keys().nextElement());JSONObject b=body(in,length);String tid=b.getString("id"),secret=b.getString("secret");if(!tid.matches("[a-f0-9]{48}")||!secret.matches("[a-f0-9]{48}")||transfers.containsKey(tid))throw new IOException("Phiên không hợp lệ");
@@ -194,10 +183,12 @@ public class MainActivity extends Activity {
       if(route.equals("/v1/cancel")&&method.equals("POST")){Transfer t=auth(body(in,length),remote);cancel(t,"Người gửi đã hủy");reply(out,200,obj("ok",true));return;}
       if(route.equals("/v1/upload")&&method.equals("POST")){Transfer t=auth(obj("id",headers.get("x-transfer-id"),"secret",headers.get("x-transfer-secret")),remote);receive(t,headers.get("x-file-id"),length,in,s);reply(out,200,obj("ok",true));return;}
       if(route.equals("/v1/finish")&&method.equals("POST")){JSONObject b=body(in,length);Transfer t=auth(b,remote);finish(t,b.getJSONObject("hashes"));reply(out,200,obj("ok",true));return;}
-      if(method.equals("GET")&&(route.equals("/")||route.equals("/index.html")||route.equals("/app.js")||route.equals("/style.css")||route.equals("/extras.js"))){String asset=route.equals("/")?"index.html":route.substring(1);try(InputStream a=activity.getAssets().open(asset)){ByteArrayOutputStream buffer=new ByteArrayOutputStream();byte[] chunk=new byte[8192];int n;while((n=a.read(chunk))!=-1)buffer.write(chunk,0,n);replyBytes(out,200,asset.endsWith(".js")?"text/javascript; charset=utf-8":asset.endsWith(".css")?"text/css; charset=utf-8":"text/html; charset=utf-8",buffer.toByteArray());}return;}
       reply(out,404,obj("error","Không tìm thấy"));
-    }catch(Exception e){try{reply(out,400,obj("error",e.getMessage()==null?"Lỗi truyền file":e.getMessage()));}catch(Exception ignored){}}}catch(Exception ignored){}}
+    }catch(Exception e){try{reply(out,400,obj("error",(e instanceof FileNotFoundException||e instanceof SecurityException)?"Không đọc hoặc lưu được file trên thiết bị nhận":e.getMessage()==null?"Lỗi truyền file":e.getMessage()));}catch(Exception ignored){}}}catch(Exception ignored){}}
     void control(String route,JSONObject b)throws Exception {
+      if(route.equals("/api/chat")){chats.send(b.getString("peerId"),b.getString("text"),b.optString("recipientCode"));return;}
+      if(route.equals("/api/chat-approve")){chats.approve(b.getString("id"),b.optString("pairingCode"));return;}
+      if(route.equals("/api/chat-reject")){chats.reject(b.getString("id"));return;}
       if(route.equals("/api/text")){addText(b.getString("text"));return;}
       if(route.equals("/api/diagnose"))return;
       if(route.equals("/api/unfavorite")){synchronized(favorites){favorites.remove(b.getString("id"));prefs.edit().putString("favorites",favorites.toString()).apply();}return;}
@@ -206,15 +197,23 @@ public class MainActivity extends Activity {
       if(route.equals("/api/settings")){if(b.has("display"))prefs.edit().putString("display",b.getJSONObject("display").toString()).apply();if(b.has("port")){int value=b.getInt("port");if(value<1024||value>65535)throw new IOException("Cổng phải từ 1024 đến 65535");prefs.edit().putInt("listenPort",value).apply();}String n=b.optString("name").trim();if(!n.isEmpty()){name=n.substring(0,Math.min(60,n.length()));prefs.edit().putString("name",name).apply();announce();}return;}
       if(route.equals("/api/connect")){String address=b.getString("address").trim();if(!address.matches("\\d{1,3}(\\.\\d{1,3}){3}(:\\d{1,5})?"))throw new IOException("Nhập IP nội bộ, ví dụ 192.168.1.5:45878");String[] parts=address.split(":");if(!local(parts[0]))throw new IOException("Hãy nhập IP mạng nội bộ");int p=parts.length>1?Integer.parseInt(parts[1]):45878;if(p<1||p>65535)throw new IOException("Cổng không hợp lệ");JSONObject o=request(parts[0],p,"GET","/v1/info",null);if(!o.optString("app").equals("neardrop")||o.optInt("version")!=1||o.optString("id").equals(id))throw new IOException("Địa chỉ không phải thiết bị NearDrop khác");Peer peer=peer(o,parts[0]);peer.port=p;peer.seen+=86400000;peers.put(peer.id,peer);return;}
       if(route.equals("/api/send")){
-        Peer p=peers.get(b.getString("peerId"));if(p==null)throw new IOException("Thiết bị không còn trong mạng");synchronized(favorites){JSONObject pinned=favorites.optJSONObject(p.id);if(pinned==null||!pinned.optBoolean("paired"))pinned=recipients.optJSONObject(p.id);if(pinned==null){if(p.publicKey==null||!b.optString("recipientCode").replaceAll("[ -]", "").toUpperCase(Locale.ROOT).equals(pairingCode(p.publicKey)))throw new IOException("Hãy nhập mã trong Cài đặt trên thiết bị nhận");recipients.put(p.id,obj("publicKey",p.publicKey));prefs.edit().putString("recipients",recipients.toString()).commit();}else if(!p.publicKey.equals(pinned.optString("publicKey")))throw new IOException("Khóa thiết bị nhận đã thay đổi");}if(selected.isEmpty())throw new IOException("Hãy chọn file trước");
-        for(Transfer t:transfers.values())if(t.direction.equals("out")&&(t.status.equals("waiting")||t.status.equals("sending")||t.status.equals("verifying")))throw new IOException("Hãy chờ lượt gửi hiện tại hoàn tất");
-        Transfer t=new Transfer();t.id=random();t.secret=random();t.direction="out";t.deviceName=p.name;t.peer=p;t.files.addAll(selected);for(Source f:t.files)t.total+=f.size;transfers.put(t.id,t);workers.execute(()->send(t));return;
-      }
-      if(route.equals("/api/history-file")){Transfer entry=transfers.get(b.optString("id"));if(entry!=null&&entry.direction.equals("in")&&entry.status.equals("completed")&&!entry.outputs.isEmpty()){Uri uri=entry.outputs.get(0);Intent open=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"*/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_GRANT_READ_URI_PERMISSION);activity.startActivity(open);return;}throw new IOException("File không còn ở nơi đã lưu");}Transfer t=transfers.get(b.optString("id"));if(t==null)throw new IOException("Yêu cầu đã hết hạn");
+        Peer p=checkedRecipient(b.getString("peerId"),b.optString("recipientCode"));
+        Transfer t=createOutgoing(p,new ArrayList<>(selected));
+        workers.execute(()->send(t));return;
+      }      if(route.equals("/api/history-file")){Transfer entry=transfers.get(b.optString("id"));if(entry!=null&&entry.direction.equals("in")&&entry.status.equals("completed")&&!entry.outputs.isEmpty()){Uri uri=entry.outputs.get(0);Intent open=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"*/*").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_GRANT_READ_URI_PERMISSION);activity.startActivity(open);return;}throw new IOException("File không còn ở nơi đã lưu");}Transfer t=transfers.get(b.optString("id"));if(t==null)throw new IOException("Yêu cầu đã hết hạn");
       if(route.equals("/api/accept")){if(b.optBoolean("favorite")){if(t.verifiedKey==null)throw new IOException("Thiết bị cần cập nhật NearDrop để thêm yêu thích");if(!b.optString("pairingCode").replaceAll("[ -]","").toUpperCase(Locale.ROOT).equals(pairingCode(t.verifiedKey)))throw new IOException("Mã không khớp. Xem mã trong Cài đặt trên chính thiết bị gửi.");}accept(t);if(b.optBoolean("favorite")){synchronized(favorites){favorites.put(t.deviceId,obj("name",t.deviceName,"publicKey",t.verifiedKey,"paired",true));prefs.edit().putString("favorites",favorites.toString()).apply();}}return;}
       if(route.equals("/api/reject")){if(t.direction.equals("in")&&t.status.equals("waiting"))t.status="rejected";return;}
       if(route.equals("/api/cancel")){cancel(t,"Đã hủy");if(t.direction.equals("out"))workers.execute(()->{try{call(t,"/v1/cancel",null);}catch(Exception ignored){}});return;}
       throw new IOException("Lệnh không tồn tại");
+    }
+    Peer checkedRecipient(String peerId,String code)throws Exception {
+        Peer p=peers.get(peerId);if(p==null)throw new IOException("Thiết bị không còn trong mạng");synchronized(favorites){JSONObject pinned=favorites.optJSONObject(p.id);if(pinned==null||!pinned.optBoolean("paired"))pinned=recipients.optJSONObject(p.id);if(pinned==null){if(p.publicKey==null||!code.replaceAll("[ -]", "").toUpperCase(Locale.ROOT).equals(pairingCode(p.publicKey)))throw new IOException("Hãy nhập mã trong Cài đặt trên thiết bị nhận");recipients.put(p.id,obj("publicKey",p.publicKey));prefs.edit().putString("recipients",recipients.toString()).commit();}else if(!p.publicKey.equals(pinned.optString("publicKey")))throw new IOException("Khóa thiết bị nhận đã thay đổi");}return p;
+    }
+    synchronized Transfer createOutgoing(Peer p,List<Source> files)throws Exception {
+      if(files.isEmpty())throw new IOException("Hãy chọn file trước");
+      for(Transfer old:transfers.values())if(old.direction.equals("out")&&(old.status.equals("waiting")||old.status.equals("sending")||old.status.equals("verifying")))throw new IOException("Hãy chờ lượt gửi hiện tại hoàn tất");
+      Transfer t=new Transfer();t.id=random();t.secret=random();t.direction="out";t.deviceName=p.name;t.peer=p;t.files.addAll(files);
+      for(Source f:t.files)t.total+=f.size;transfers.put(t.id,t);return t;
     }
     Transfer auth(JSONObject b,String remote)throws Exception {Transfer t=transfers.get(b.getString("id"));if(t==null||!t.direction.equals("in")||!t.secret.equals(b.optString("secret"))||!t.remote.equals(remote))throw new IOException("Phiên gửi không hợp lệ");return t;}
     synchronized void accept(Transfer t)throws Exception{synchronized(t){if(!t.direction.equals("in")||!t.status.equals("waiting"))throw new IOException("Yêu cầu đã hết hạn");long reserved=0;for(Transfer other:transfers.values())if(other!=t&&other.direction.equals("in")&&(other.status.equals("receiving")||other.status.equals("verifying")))reserved+=other.total;if(root.getUsableSpace()<t.total*2+reserved*2+104857600)throw new IOException("Không đủ dung lượng trống");t.folder=new File(root,t.id);if(!t.folder.mkdir())throw new IOException("Không tạo được thư mục nhận");t.status="receiving";t.touched=System.currentTimeMillis();}}
@@ -269,6 +268,6 @@ public class MainActivity extends Activity {
     void fail(Transfer t,Exception e){if(!t.status.equals("cancelled")){t.status="failed";t.message=e.getMessage()==null?"Kết nối bị gián đoạn":e.getMessage();}delete(t.folder);saveHistory();}
     void cancel(Transfer t,String message){if(t.status.equals("completed")||t.status.equals("failed")||t.status.equals("rejected")||t.status.equals("expired"))return;t.status="cancelled";t.message=message;if(t.connection!=null)t.connection.disconnect();try{if(t.socket!=null)t.socket.close();}catch(Exception ignored){}if(!t.busy)delete(t.folder);}
     static void delete(File f){if(f==null||!f.exists())return;if(f.isDirectory()){File[] kids=f.listFiles();if(kids!=null)for(File child:kids)delete(child);}f.delete();}
-    void close(){saveHistory();running=false;try{if(uiServer!=null)uiServer.close();}catch(Exception ignored){}timer.shutdownNow();try{if(server!=null)server.close();}catch(Exception ignored){}if(udp!=null)udp.close();for(Transfer t:transfers.values()){if(t.connection!=null)t.connection.disconnect();try{if(t.socket!=null)t.socket.close();}catch(Exception ignored){}}workers.shutdownNow();if(wake.isHeld())wake.release();}
+    void close(){saveHistory();running=false;timer.shutdownNow();try{if(server!=null)server.close();}catch(Exception ignored){}if(udp!=null)udp.close();for(Transfer t:transfers.values()){if(t.connection!=null)t.connection.disconnect();try{if(t.socket!=null)t.socket.close();}catch(Exception ignored){}}workers.shutdownNow();if(wake.isHeld())wake.release();}
   }
 }

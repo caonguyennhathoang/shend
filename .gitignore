@@ -26,3 +26,10 @@ inbox/
 *.dll
 *.zip
 smoke-result.txt
+chat.json
+camera/
+camera-queue.json
+*.idsig
+*.tmp
+*.bak
+*.dmp

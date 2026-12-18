@@ -1,11 +1,11 @@
 {
-  "name": "shadrop",
-  "version": "0.4.2",
+  "name": "shend",
+  "version": "0.7.1",
   "private": true,
   "description": "Send files directly between Windows and Android on your local network.",
   "scripts": {
     "start": "node server.cjs",
-    "test": "node --test tests/protocol.test.cjs tests/features.test.cjs tests/tls.test.cjs",
+    "test": "node --test tests/protocol.test.cjs tests/features.test.cjs tests/tls.test.cjs tests/chat.test.cjs",
     "build": "powershell -ExecutionPolicy Bypass -File scripts/build.ps1"
   },
   "engines": {

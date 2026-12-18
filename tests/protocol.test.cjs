@@ -105,3 +105,37 @@ test('rate limit throttles repeated offers',async()=>{
  for(let i=0;i<12;i++){const res=await wire(b,'/v1/offer',{signature:'bad'});assert.equal(res.status,400);}
  assert.equal((await wire(b,'/v1/offer',{signature:'bad'})).status,429);
 });
+test('unchanged UI state returns 304 only after authentication and changes invalidate it',async()=>{
+ const url='http://127.0.0.1:'+a.uiPort+'/api/state?compact=1',headers={'X-NearDrop-Key':a.key};
+ const first=await plainFetch(url,{headers});assert.equal(first.status,200);const tag=first.headers.get('etag');assert.ok(tag);await first.text();
+ assert.equal((await plainFetch(url,{headers:{...headers,'If-None-Match':tag}})).status,304);
+ assert.equal((await plainFetch(url,{headers:{'If-None-Match':tag}})).status,403);
+ await api(a,'text',{text:'cache invalidation'});
+ const changed=await plainFetch(url,{headers:{...headers,'If-None-Match':tag}});assert.equal(changed.status,200);assert.notEqual(changed.headers.get('etag'),tag);await changed.text();await api(a,'clear',{});
+});
+test('known peer HTTPS fallback restores expired discovery only for matching identity',async()=>{
+ const peer=a.peers.get(b.id);peer.seen=Date.now()-20000;
+ await a.refreshKnownPeers();assert.ok(Date.now()-peer.seen<2000);
+ peer.seen=Date.now()-20000;const originalId=peer.id;
+ const originalRequest=a.request;
+ a.request=async()=>({...b.info(),id:'f'.repeat(48)});
+ await a.refreshKnownPeers();assert.ok(Date.now()-peer.seen>=20000);
+ a.request=originalRequest;assert.equal(peer.id,originalId);
+});
+test('UI snapshots omit private material and unnecessary chat keys or archived paths',async()=>{
+ const message={id:'privacy-test',peerId:b.id,peerName:'peer',publicKey:b.publicKey,direction:'in',text:'hello',createdAt:Date.now(),status:'received'};a.chats.push(message);
+ a.archive.push({id:'privacy-history',direction:'in',deviceName:'peer',files:[],status:'completed',outputs:['private-local-path']});
+ const snapshot=a.state(),serialized=JSON.stringify(snapshot);
+ assert.equal(snapshot.chats.find(m=>m.id==='privacy-test').publicKey,undefined);
+ assert.equal(snapshot.transfers.find(t=>t.id==='privacy-history').outputs,undefined);
+ assert.ok(!serialized.includes(a.privateKey));assert.ok(!serialized.includes(a.key));assert.ok(!serialized.includes('private-local-path'));
+ assert.deepEqual(Object.keys(a.info()).sort(),['app','id','name','platform','port','protocol','publicKey','version'].sort());
+ a.chats=a.chats.filter(m=>m.id!=='privacy-test');a.archive=a.archive.filter(m=>m.id!=='privacy-history');
+});
+test('LAN error responses do not expose filesystem error paths',async()=>{
+ const original=a.receiveChat;
+ try{
+  a.receiveChat=()=>{const error=new Error('ENOENT: private-local-filesystem-path');error.code='ENOENT';throw error;};
+  const response=await wire(a,'/v1/chat',{});assert.equal(response.status,400);assert.ok(!(await response.json()).error.includes('private-local-filesystem-path'));
+ }finally{a.receiveChat=original;}
+});

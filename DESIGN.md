@@ -1,13 +1,13 @@
-# NearDrop
+# Shend design
 
-An everyday local file courier for Windows and Android. The primary task is selecting a nearby device and handing it files with explicit recipient consent.
+Shend is a native local sharing application for Windows and Android, with the Shadrowsily cat-and-envelope identity.
 
-Palette: paper #F7F9FD, ink #192B50, cobalt #355FE8, mist #E8EEFF, muted blue #72809B, green #188268. Use Segoe UI on Windows and system sans-serif on Android, with larger device names and quiet transfer metadata.
+The interface uses Segoe UI on Windows and the Android system font on mobile. Dark surfaces use slate blue, with blue actions and restrained status colors. Light mode uses pale backgrounds and dark text. Device names, messages and file names carry the hierarchy.
 
-Desktop: a narrow identity/navigation rail, an open device list in the main area, and a file tray below. Mobile: identity header, device list, then file tray. Left alignment throughout. Devices use an illustrated screen or phone silhouette; a single concentric radio motif belongs in the empty device state rather than decorating every panel.
+Windows keeps application navigation in a narrow rail. Chat has a conversation list on the left and a persistent editor below the thread. Android opens the conversation list first, then a dedicated thread with the editor anchored above the keyboard.
 
-Selected files remain visible until explicitly cleared. Sending always names a recipient. Incoming requests state sender, names and sizes before the user accepts. Failures preserve a useful reason and a way to retry. No sample devices or fabricated transfer history.
+Message bubbles size to content and align by direction. A message menu provides copy and full-text viewing. Updates should preserve drafts, focus and reading position.
 
-Review: avoid turning the app into an analytics dashboard. There are no statistics cards. Progress belongs to each transfer, and the local network status stays beside the device identity. All UI assets are bundled, with no external font or icon services.
+File transfers display the recipient, file names and progress. Camera offers explicit preview-and-send and automatic queue modes. Errors retain a useful retry path. Empty states give a next action without promotional notes.
 
-0.4 extension preserves the existing Operate layout. File, folder ZIP and text controls share a wrapping selection toolbar. Settings use plain rows, no extra dashboards. Dark palette uses slate surfaces #171E2B/#202A3B and pale blue action text #9AB4FF, muted text #A4B2C8. Body text contrast and size raised. Main headings use direct task labels. Color choice follows the user's light/dark/system preference. New native functions stay behind explicit buttons; autostart is opt-in.
+All visual assets are bundled. Device lists and history must use real application data. User screenshots, sample private messages and personal device identities do not belong in repository assets.

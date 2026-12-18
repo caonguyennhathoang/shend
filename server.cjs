@@ -16,6 +16,10 @@ const token = () => crypto.randomBytes(24).toString('hex');
 const pairingCode = key => crypto.createHash('sha256').update(Buffer.from(key,'base64')).digest('hex').slice(0,12).toUpperCase();
 const offerMessage = b => [b.device.id,b.device.name,b.recipientKey,String(b.timestamp),b.id,b.secret,...b.files.map(f=>`${f.id}:${f.size}:${Buffer.from(f.name).toString('base64')}`)].join('\n');
 const cleanName = name => path.basename(String(name).replace(/\\/g, '/')).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[. ]+$/g, '').slice(0, 180) || 'file';
+function publicError(error){
+  if(error&&typeof error.code==='string')return 'Không xử lý được yêu cầu. Kiểm tra kết nối và nơi lưu trên thiết bị nhận.';
+  return error&&error.message?error.message:'Không xử lý được yêu cầu';
+}
 function localIP(ip) {
   return /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip || '');
 }
@@ -53,20 +57,20 @@ class NearDrop {
     }
     this.downloadDir = options.downloadDir || saved.downloadDir || path.join(os.homedir(), 'Downloads', 'NearDrop');
     this.protectedKey=process.platform==='win32'?(saved.protectedKey||dpapi(this.privateKey)):null;this.key = token(); this.peers = new Map(); this.selected = []; this.transfers = new Map();
-    this.display=saved.display||{};this.listenPort=saved.listenPort||45878;this.port = options.port ?? this.listenPort; this.platform = 'windows'; this.notice = '';require('./features.cjs')(this);this.saveSettings();
+    this.display=saved.display||{};this.listenPort=saved.listenPort||45878;this.port = options.port ?? this.listenPort; this.platform = 'windows'; this.notice = '';require('./features.cjs')(this);require('./chat.cjs')(this);this.saveSettings();
   }
   saveSettings() { fs.writeFileSync(this.settingsFile+'.tmp', JSON.stringify({id:this.id, name:this.name, downloadDir:this.downloadDir,privateKey:this.protectedKey?undefined:this.privateKey,protectedKey:this.protectedKey,publicKey:this.publicKey,favorites:this.favorites,recipients:this.recipients,replays:this.replays,listenPort:this.listenPort,display:this.display}));fs.renameSync(this.settingsFile+'.tmp',this.settingsFile); }
   info() { return {app:'neardrop', version:1, id:this.id, name:this.name, platform:this.platform, port:this.port,protocol:'https',publicKey:this.publicKey}; }
-  state() {
+  state(compact = false) {
     this.persistHistory();const now = Date.now();
-    return {favorites:Object.entries(this.favorites).map(([id,f])=>({id,name:f.name})),self:{...this.info(),display:this.display, pairingCode:pairingCode(this.publicKey),addresses:addresses(), downloadDir:this.downloadDir}, selected:this.selected.map(({id,name,size})=>({id,name,size})),
+    return {chats:this.chats.map(({publicKey,...message})=>message),favorites:Object.entries(this.favorites).map(([id,f])=>({id,name:f.name})),self:{...this.info(),display:this.display, pairingCode:pairingCode(this.publicKey),addresses:addresses(), downloadDir:this.downloadDir}, selected:this.selected.map(({id,name,size})=>({id,name,size})),
       peers:[...this.peers.values()].filter(p=>now-p.seen<18000).map(p=>({...p,trusted:((this.favorites[p.id]?.paired&&this.favorites[p.id]?.publicKey===p.publicKey)||this.recipients[p.id]?.publicKey===p.publicKey)})),
-      transfers:[...this.transfers.values()].slice(-60).reverse().map(t=>({id:t.id,direction:t.direction,deviceName:t.deviceName,canFavorite:!!t.verifiedKey,files:t.files.map(({id,name,size})=>({id,name,size})),total:t.total,transferred:t.transferred,status:t.status,message:t.message||'',createdAt:t.createdAt})).concat(this.archive.filter(x=>!this.transfers.has(x.id))), notice:this.notice};
+      transfers:[...this.transfers.values()].slice(-60).reverse().map(t=>({id:t.id,direction:t.direction,deviceName:t.deviceName,canFavorite:!!t.verifiedKey,files:t.files.map(({id,name,size})=>({id,name,size})),total:t.total,transferred:t.transferred,status:t.status,message:t.message||'',createdAt:t.createdAt})).concat(compact ? [] : this.archive.filter(x=>!this.transfers.has(x.id)).map(({outputs,...entry})=>entry)), notice:this.notice};
   }
   async start() {
     this.uiServer=http.createServer((req,res)=>this.route(req,res).catch(e=>json(res,400,{error:e.message})));
     await new Promise(r=>this.uiServer.listen(0,'127.0.0.1',r));this.uiPort=this.uiServer.address().port;
-    this.server = https.createServer(certificate(this.privateKey),(req,res)=>this.route(req,res).catch(e=>{ if (!res.headersSent) json(res,400,{error:e.message}); else res.destroy(); }));
+    this.server = https.createServer(certificate(this.privateKey),(req,res)=>this.route(req,res).catch(e=>{ if (!res.headersSent) json(res,400,{error:publicError(e)}); else res.destroy(); }));
     this.server.maxConnections=32;this.server.setTimeout(30000);this.server.maxRequestsPerSocket=100;this.server.on('connection',socket=>{const ip=socket.remoteAddress;const n=(this.connections.get(ip)||0)+1;if(n>8){socket.destroy();return;}this.connections.set(ip,n);socket.on('close',()=>{const left=(this.connections.get(ip)||1)-1;if(left<=0)this.connections.delete(ip);else this.connections.set(ip,left);});});this.server.requestTimeout = 3600000; this.server.headersTimeout = 15000;
     for (let n=0;;n++) {
       try { await new Promise((resolve,reject)=>{ const error=e=>reject(e); this.server.once('error',error); this.server.listen(this.port,'0.0.0.0',()=>{this.server.removeListener('error',error);resolve();}); }); break; }
@@ -89,10 +93,24 @@ class NearDrop {
     this.udp.bind(DISCOVERY_PORT,()=>{
       this.udp.setBroadcast(true); this.udp.setMulticastTTL(1); this.udp.setMulticastLoopback(true);
       for(const ip of addresses()) {try{this.udp.addMembership(GROUP,ip);}catch{}}
-      this.announce(); this.discoveryTimer=setInterval(()=>this.announce(),4000);
+      this.announce(); this.discoveryTimer=setInterval(()=>{this.announce();this.refreshKnownPeers();},4000);
     });
   }
   async refreshFavorite(id){const p=this.peers.get(id),f=this.favorites[id];if(!p||!f||Date.now()-(f.checked||0)<10000)return;f.checked=Date.now();try{const info=await this.request(p.host,p.port,'GET','/v1/info',undefined,f.publicKey);if(info.id===id&&info.publicKey===f.publicKey&&info.name!==f.name){f.name=String(info.name).slice(0,80);this.saveSettings();}}catch{}}
+  async refreshKnownPeers(){
+    if(this.probingPeers)return;
+    this.probingPeers=true;
+    try{
+      const now=Date.now();
+      const stale=[...this.peers.values()].filter(p=>p.publicKey&&now-p.seen>10000&&now-p.seen<300000).slice(0,4);
+      await Promise.allSettled(stale.map(async peer=>{
+        const info=await this.request(peer.host,peer.port,'GET','/v1/info',undefined,peer.publicKey);
+        if(info.id!==peer.id||info.publicKey!==peer.publicKey||info.app!=='neardrop')return;
+        const current=this.peers.get(peer.id);
+        if(current&&current.publicKey===peer.publicKey&&current.host===peer.host){current.seen=Date.now();current.name=String(info.name||current.name).slice(0,80);}
+      }));
+    }finally{this.probingPeers=false;}
+  }
   announce() {
     if(!this.udp)return; const data=Buffer.from(JSON.stringify(this.info()));
     try{this.udp.send(data,DISCOVERY_PORT,GROUP,()=>{});this.udp.send(data,DISCOVERY_PORT,'255.255.255.255',()=>{});}catch{}
@@ -122,9 +140,20 @@ class NearDrop {
     if(req.headers.origin && req.headers.origin!==`http://127.0.0.1:${this.uiPort}`)return json(res,403,{error:'Origin không hợp lệ'});
     if(p.startsWith('/api/')) {
       if(!['127.0.0.1','::1'].includes(remote)||req.headers['x-neardrop-key']!==this.key)return json(res,403,{error:'Không có quyền'});
-      if(p==='/api/state'&&req.method==='GET')return json(res,200,this.state());
+      if(p==='/api/state'&&req.method==='GET'){
+        const snapshot=this.state(url.searchParams.get('compact')==='1');
+        for(const peer of snapshot.peers)delete peer.seen;
+        const payload=JSON.stringify(snapshot);
+        const etag='"'+crypto.createHash('sha256').update(payload).digest('hex')+'"';
+        res.setHeader('ETag',etag);res.setHeader('Cache-Control','no-store');
+        if(req.headers['if-none-match']===etag){res.writeHead(304);return res.end();}
+        res.setHeader('Content-Type','application/json; charset=utf-8');res.writeHead(200);return res.end(payload);
+      }
       if(req.method!=='POST')return json(res,405,{error:'Method'});
       const body=await readJSON(req);
+      if(p==='/api/chat'){await this.sendChat(body.peerId,body.text,body.recipientCode);return json(res,200,{ok:true});}
+      if(p==='/api/chat-approve'){this.approveChat(body.id,body.pairingCode);return json(res,200,{ok:true});}
+      if(p==='/api/chat-reject'){this.rejectChat(body.id);return json(res,200,{ok:true});}
       if(p==='/api/text'){await this.addText(body.text);return json(res,200,{ok:true});}
       if(p==='/api/folder'){await this.addFolder(body.path);return json(res,200,{ok:true});}
       if(p==='/api/diagnose')return json(res,200,await this.diagnose());
@@ -160,6 +189,7 @@ class NearDrop {
       return json(res,200,{ok:true});
     }
     if(!localIP(remote))return json(res,403,{error:'Chỉ dùng trong mạng nội bộ'});
+    if(p==='/v1/chat'&&req.method==='POST'){return json(res,200,this.receiveChat(await readJSON(req),remote));}
     if(p==='/v1/info'&&req.method==='GET')return json(res,200,this.info());
     if(p==='/v1/offer'&&req.method==='POST') {
       const rate=this.rates.get(remote)||{time:Date.now(),count:0};if(Date.now()-rate.time>60000){rate.time=Date.now();rate.count=0;}if(++rate.count>12)return json(res,429,{error:'Quá nhiều yêu cầu. Thử lại sau một phút'});this.rates.set(remote,rate);if(this.rates.size>256)this.rates.delete(this.rates.keys().next().value);
@@ -205,9 +235,9 @@ class NearDrop {
       }catch(e){for(const file of published)await fsp.unlink(file).catch(()=>{});this.fail(t,e);throw e;}
       return json(res,200,{ok:true});
     }
-    if(req.method==='GET'&&(p==='/'||['/index.html','/app.js','/style.css','/extras.js'].includes(p))){
+    if(req.method==='GET'&&(p==='/'||['/index.html','/app.js','/style.css','/extras.js','/shend.svg'].includes(p))){
       const file=path.join(__dirname,'public',p==='/'?'index.html':p.slice(1));
-      res.writeHead(200,{'Content-Type':p.endsWith('.js')?'text/javascript; charset=utf-8':p.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'",'X-Content-Type-Options':'nosniff'});fs.createReadStream(file).pipe(res);return;
+      res.writeHead(200,{'Content-Type':p.endsWith('.svg')?'image/svg+xml':p.endsWith('.js')?'text/javascript; charset=utf-8':p.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'",'X-Content-Type-Options':'nosniff'});fs.createReadStream(file).pipe(res);return;
     }
     json(res,404,{error:'Không tìm thấy'});
   }
