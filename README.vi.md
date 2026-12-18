@@ -8,11 +8,11 @@
 <p align="center"><strong>Gửi file, chuyển link và chụp ảnh gửi thẳng tới laptop.</strong><br />Một sản phẩm mã nguồn mở của Shadrowsily dành cho Windows và Android.</p>
 
 <p align="center">
-  <a href="https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/Shend-0.7.1.apk"><strong>Tải cho Android</strong></a>
+  <a href="https://github.com/caonguyennhathoang/shend/releases/download/v0.7.1/Shend-0.7.1.apk"><strong>Tải cho Android</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/Shend-0.7.1-Windows-x64.zip"><strong>Tải cho Windows</strong></a>
+  <a href="https://github.com/caonguyennhathoang/shend/releases/download/v0.7.1/Shend-0.7.1-Windows-x64.zip"><strong>Tải cho Windows</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/caonguyennhathoang/shadrop/releases/tag/v0.7.1">Thông tin bản phát hành</a>
+  <a href="https://github.com/caonguyennhathoang/shend/releases/tag/v0.7.1">Thông tin bản phát hành</a>
 </p>
 
 Shend kết nối điện thoại và máy tính trong cùng mạng nội bộ để chia sẻ nội dung trực tiếp. Không cần tài khoản hay máy chủ chuyển tiếp. Giao diện dùng điều khiển native trên cả hai nền tảng.
@@ -21,9 +21,9 @@ Shend kết nối điện thoại và máy tính trong cùng mạng nội bộ �
 
 | Nền tảng | Bản tải 0.7.1 | Yêu cầu |
 | --- | --- | --- |
-| Android | [Shend-0.7.1.apk](https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/Shend-0.7.1.apk) | Android 10 trở lên |
-| Windows | [Shend-0.7.1-Windows-x64.zip](https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/Shend-0.7.1-Windows-x64.zip) | Windows x64, .NET Framework 4.x |
-| Kiểm tra file | [SHA256SUMS-0.7.1.txt](https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/SHA256SUMS-0.7.1.txt) | Mã SHA-256 của APK và ZIP |
+| Android | [Shend-0.7.1.apk](https://github.com/caonguyennhathoang/shend/releases/download/v0.7.1/Shend-0.7.1.apk) | Android 10 trở lên |
+| Windows | [Shend-0.7.1-Windows-x64.zip](https://github.com/caonguyennhathoang/shend/releases/download/v0.7.1/Shend-0.7.1-Windows-x64.zip) | Windows x64, .NET Framework 4.x |
+| Kiểm tra file | [SHA256SUMS-0.7.1.txt](https://github.com/caonguyennhathoang/shend/releases/download/v0.7.1/SHA256SUMS-0.7.1.txt) | Mã SHA-256 của APK và ZIP |
 
 **0.7.1 là bản thử nghiệm.** Mã nguồn đã được kiểm thử giao thức và biên dịch trên cả hai nền tảng. Camera, giao diện Android và khả năng tìm thiết bị khi chạy nền vẫn cần kiểm chứng thêm trên thiết bị thật. Xem [giới hạn hiện tại](#giới-hạn-hiện-tại) trước khi sử dụng.
 

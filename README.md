@@ -9,11 +9,11 @@ Shend connects phones and computers on the same local network to share content d
 
 | Platform | Version 0.7.1 | Requirements |
 | --- | --- | --- |
-| Android | [Shend-0.7.1.apk](https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/Shend-0.7.1.apk) | Android 10 or later |
-| Windows | [Shend-0.7.1-Windows-x64.zip](https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/Shend-0.7.1-Windows-x64.zip) | Windows x64 and .NET Framework 4.x |
-| File verification | [SHA256SUMS-0.7.1.txt](https://github.com/caonguyennhathoang/shadrop/releases/download/v0.7.1/SHA256SUMS-0.7.1.txt) | SHA-256 checksums for the APK and ZIP |
+| Android | [Shend-0.7.1.apk](https://github.com/caonguyennhathoang/shend/releases/download/v0.7.1/Shend-0.7.1.apk) | Android 10 or later |
+| Windows | [Shend-0.7.1-Windows-x64.zip](https://github.com/caonguyennhathoang/shend/releases/download/v0.7.1/Shend-0.7.1-Windows-x64.zip) | Windows x64 and .NET Framework 4.x |
+| File verification | [SHA256SUMS-0.7.1.txt](https://github.com/caonguyennhathoang/shend/releases/download/v0.7.1/SHA256SUMS-0.7.1.txt) | SHA-256 checksums for the APK and ZIP |
 
-**Version 0.7.1 is experimental.** Protocol tests and compilation have been completed for both platforms. The camera, Android interface and background discovery still need further physical-device validation. See the [release notes](https://github.com/caonguyennhathoang/shadrop/releases/tag/v0.7.1) and [current limitations](#current-limitations).
+**Version 0.7.1 is experimental.** Protocol tests and compilation have been completed for both platforms. The camera, Android interface and background discovery still need further physical-device validation. See the [release notes](https://github.com/caonguyennhathoang/shend/releases/tag/v0.7.1) and [current limitations](#current-limitations).
 
 ## Features
 
